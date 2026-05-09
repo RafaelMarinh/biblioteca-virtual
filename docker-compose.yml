@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # Questão 1: API com Seed Automático
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: library-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+  # Questão 2: Chatbot Interativo
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile.chatbot
+    container_name: python-chatbot
+    stdin_open: true
+    tty: true
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - api
+
+  # Questão 3: Script de Busca Semântica (Execução pontual)
+  search:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: semantic-search
+    volumes:
+      - .:/app
+    command: python -m q3_semantic_search.search
+    profiles:
+      - tools # Só roda se for chamado explicitamente
